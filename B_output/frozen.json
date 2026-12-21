@@ -1,0 +1,23 @@
+{
+  "model": "D",
+  "eta": 0.25,
+  "prior_mix": 0.05,
+  "budgets": [
+    10,
+    30,
+    50,
+    100
+  ],
+  "random_seeds": [
+    1,
+    30
+  ],
+  "python": "3.12.16",
+  "sha256": {
+    "member_b.py": "c327cc7e3ddfb40920a1d9cdff8619131a9fb29601b0cb0769f9c39ddcfb41f6",
+    "read_for_B.py": "ae913ecb2b8c56cc88094ca8e1562960e1da607571688303ced0da9a669f8bc4",
+    "for_B_val.json": "7ce9f5910cf8f828324f61ddf155404f8304d6077c94f9da6143cc545bc4d1bc",
+    "train.csv": "f6ad4af4f5880cd311c2b82d75605392d5f4db757afba4dac1287ec46b0e4cd2",
+    "val.csv": "8f57eed1ca7134b27502ce4aa4fb0945fb7bfb6e93e4bedb56b920d52158efbf"
+  }
+}
