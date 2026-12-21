@@ -1,0 +1,4 @@
+*.py text eol=lf
+*.json -text
+*.csv -text
+*.bat text eol=crlf

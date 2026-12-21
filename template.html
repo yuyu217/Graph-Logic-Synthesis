@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電路圖結構相似度與自適應搜尋｜圖形理論期末專題</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#132f34;font:16px/1.75 system-ui,"Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}main,header>div,nav div{width:min(1100px,92%);margin:auto}header{background:#10383d;color:white;padding:44px 0 48px}header small{color:#b2eab9}header p{max-width:760px;color:#d6e8e5}h1{font-size:clamp(27px,4.2vw,50px);line-height:1.32;margin:18px 0;letter-spacing:.01em}nav{background:#fff;border-bottom:1px solid #cfdad3}nav div,.flex{display:flex;gap:18px;align-items:center;flex-wrap:wrap}nav a{padding:12px 0;text-decoration:none;font-size:15px}a,b,small{color:#006c63}small{letter-spacing:.08em;font-weight:700}section{margin:45px 0}h2{font-size:clamp(22px,3vw,31px);line-height:1.4;margin:4px 0 15px}h3{margin:18px 0 6px}p{margin:8px 0 14px}article{padding:clamp(12px,2.7vw,30px);background:white;border:1px solid #d5dbd4;border-radius:14px;overflow:auto}label,.col{flex:1;min-width:135px}label{display:grid;gap:4px;font-size:14px}select,button{font:inherit;padding:9px 12px;border:1px solid #acc1bd;border-radius:7px;background:#fff;color:inherit;max-width:100%}button{cursor:pointer;background:#10383d;color:white}button:disabled,select:disabled{opacity:.55}.num{display:block;font-size:clamp(21px,3vw,32px);line-height:1.4}.metrics{border-top:1px solid #dae2dd;margin-top:22px;padding-top:18px}.num,td{font-family:ui-monospace,monospace}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{padding:8px;text-align:right;border-bottom:1px solid #e0e6e3}th:first-child,td:first-child{text-align:left}th{background:#edf4ef}td.win{color:#006458;background:#dff4e4;font-weight:bold}svg{width:100%;display:block}input{width:100%;accent-color:#006458}details{margin:14px 0}summary{cursor:pointer;color:#006458;font-weight:bold}code{word-break:break-word}pre{background:#163b40;color:#e7f4ef;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere}footer{padding:24px 0 45px;border-top:1px solid #adbfb8}#weights{overflow:auto}.hint{font-size:14px;color:#466266}#legend span{margin-right:20px;font-weight:bold}#compare{overflow:auto} @media(max-width:610px){.flex,nav div{gap:9px}nav a{font-size:13px}td,th{font-size:12px;padding:6px}svg{min-width:420px}.chart{overflow:auto}header{padding:30px 0}}
+</style>
+<header><div><small>圖形理論期末專題　／　OpenABC-D　 ·　SET 2</small>
+<h1>基於電路圖結構相似度與自適應搜尋策略<br>的邏輯合成流程推薦研究</h1>
+<p>面對一張新電路，若只能嘗試 1,500 條流程中的 100 條，哪些流程值得先試？我們從三張近鄰電路開始，再用查到的 AND 閘數修正排名。</p>
+</div></header>
+<nav><div><a href="#graph">圖論方法</a><a href="#demo">搜尋重播</a><a href="#result">實驗結果</a><a href="#ablation">特徵消融</a><a href="#about">重現與分工</a></div></nav>
+<main>
+<section id="graph"><small>01　研究方法</small><h2>哪些電路能提供有用的排序？</h2>
+<p>資料來自 OpenABC-D 課程版 Set 2。27 張圖中，14 張用於建立排名、4 張用於選定更新速率、9 張用於最終測試。每張圖有 1,500 條候選流程，每條含 20 個操作。查詢一次代表讀取一條流程的離線合成結果。</p>
+<p><b>研究假設</b>　圖結構相似的電路可能偏好相近的流程，因此三近鄰推薦有機會優於全域推薦。若近鄰的可靠程度因目標而異，依已查詢的結果更新權重可能進一步縮小差距。</p>
+<p>初始 AIG 是有向無環圖，內部節點為雙輸入 AND，邊可以反相。我們將課程的接收端到來源端連線轉回訊號方向，用拓撲排序找最長路徑，並計算節點數、邊數、平均總度、最大扇出和反相邊比例。</p>
+<p>只用 14 張訓練圖的平均值和標準差做標準化。以歐氏距離選三個近鄰，將 1/(1+距離) 正規化為權重。各近鄰依 AND 由少到多排名，同分取平均名次。所有候選按加權名次排序，分數越低越優先。</p>
+<details><summary>查看 27 個電路的圖特徵</summary><article id="features"></article></details>
+<p>每次查詢後，比對新流程與先前各流程的優劣。近鄰排序與實際結果一致給 +1，相反給 −1，任一方同分給 0。取平均得到各近鄰的一致性分數。把原權重乘 exp(0.25 × 分數) 並正規化，再混入 5% 初始權重。第一輪維持原值，下一輪從未試過的流程重新選第一名。</p></section>
+<section id="demo"><small>02　互動實驗</small><h2>逐輪查看推薦和最佳 AND 閘數</h2>
+<article><div class="flex">
+<label>電路<select id="design"></select></label><label>方法<select id="method"><option>Adaptive</option><option>Fixed</option><option>Global</option><option>Random</option></select></label><label>預算<select id="budget"><option>10</option><option>30</option><option>50</option><option selected>100</option></select></label><label>隨機種子<select id="seed"></select></label>
+</div><div class="metrics flex" id="metrics"></div><div class="chart"><svg id="line" viewBox="0 0 860 225"></svg></div>
+<div class="flex"><button id="play">從頭播放</button><button id="back">上一步</button><button id="next">下一步</button><b id="status"></b></div>
+<input id="step" aria-label="查詢輪次" type="range" min="1" max="100" value="100">
+<div id="weights"></div><details><summary>最佳流程的 20 步 ABC 操作</summary><code id="flow"></code></details>
+<p class="hint">重播資料來自已完成的離線搜尋。實線表示截至當輪的最低 AND，橘點是本輪實際查到的結果。完整候選最小值僅用於事後評估。</p></article>
+<p>試看 aes_secworks。第 2 輪的流程 127 比第 1 輪的 124 少 42 個 AND。sha256 判斷相反，權重下降。流程 1151 在 Fixed 排第 272，超出 100 次預算。它在近鄰 aes 排第 1，該近鄰的權重在第 42 輪查詢前已達 77.54%。Adaptive 在這一輪選中 1151，達到資料庫最低的 30,273 個 AND。</p></section>
+<section id="result"><small>03　正式測試 · 9 張未參與調參的圖</small><h2>30、50、100 次時，自適應搜尋的平均差距最小</h2>
+<p>Gap = 100 ×（已找到最少 AND − 該圖全部流程最少 AND）／該圖全部流程最少 AND。每張圖等權。Random 先對種子 1–30 取平均。其餘三法不使用隨機抽樣，各跑一次。Global 與 Fixed 沿用初始順序，Adaptive 每輪重新排序。</p>
+<article><b>平均 Gap（%）　越低越好</b><div id="legend"></div><div class="chart"><svg id="overview" viewBox="0 0 850 265"></svg></div><div id="summary"></div></article>
+<h3>對照一　圖推薦能否勝過全域平均排名？</h3><p>Global 將 14 張訓練電路等權平均。Fixed 只用三個近鄰及初始權重。四個預算下 Global 的測試平均差距都較低。結構接近未必代表最佳化流程偏好也接近。</p>
+<h3>對照二　更新權重是否更有效？</h3><p>Fixed 與 Adaptive 使用相同六特徵、候選、初始權重及預算。100 次時 Adaptive 在 aes_secworks、aes_xcrypt 分別少 140 和 217 個 AND，另七張相同。10 次時 Global 最好。Random 從全部流程無放回抽樣。</p>
+<article><label>逐電路比較最低 AND 數<select id="limit"><option>10</option><option>30</option><option>50</option><option selected>100</option></select></label><div id="compare"></div><div class="hint">Random 欄為 30 次實驗的平均值。綠底代表當列最低值。</div></article>
+<h3>失敗案例與限制</h3><p>在 bp_be 上，Fixed 第 50 輪選中流程 173，得到 78,122 個 AND。Adaptive 此時最低為 78,177，直到第 59 輪才選中同一流程，延後了 9 輪。流程 173 在三個近鄰 aes、fpu、dynamic_node 的名次分別為 7、557、1。第 50 輪查詢前，fpu 權重為 50.34%，到第 59 輪降為 27.12%。</p>
+<p>在 jpeg 上，Global 第 27 輪就選到流程 197，得到 102,305 個 AND。它在 Fixed 排第 164，Adaptive 前 100 輪也未選中。兩者最後都比 Global 多 230 個 AND。</p>
+<p>100 次時，Adaptive 對 Fixed 為 2 勝 7 平，對 Global 則是 3 勝 2 平 4 負。少數電路的較大改善拉低了平均差距。調整近鄰權重無法直接引入其他訓練電路。九張測試圖不足以證明普遍有效。結果僅限現有流程的 AND 數，未測量晶片面積、時序或 ABC 執行時間。</p></section>
+<section id="ablation"><small>04　驗證集 · 4 張圖</small><h2>增加特徵不一定改善排序</h2>
+<p>A 使用節點數和邊數。B 加入平均度及最大扇出。C 再加入最長路徑。D 再加入反相邊比例。下表為固定推薦平均 Gap（%）。</p><article id="abl"></article><p>30 次時 B 與 C 同為 0.0375%，D 為 0.1347%。為單獨比較是否更新權重，Fixed 與 Adaptive 共用六特徵 D 的初始排名。此設計無法證明 D 是最佳特徵組合。</p>
+<p><b>iir 的流程 825 為何延後？</b>　從 C 到 D 加入反相邊比例後，近鄰 tv80 取代 des3_area。兩者對流程 825 的名次分別為 503.5 和 162。鄰居與權重一起改變，流程 825 從第 13 名退到第 61 名，因而錯過 30 次預算。六特徵的 Adaptive 在第 18 輪選中它。</p>
+<details><summary>更新速率如何選定？</summary><p>每個候選速率都在相同的 4 張驗證圖、4 種預算上評估，取平均 Gap 最低的 0.25。其餘設定相同，保留 5% 初始權重。資料取自 B_output/validation_grid.csv。</p>
+<article><table><tr><th>更新速率 η</th><th>0.25</th><th>0.5</th><th>1</th><th>2</th><th>4</th></tr><tr><td>平均 Gap（%）</td><td class="win">0.2153</td><td>0.5261</td><td>0.4351</td><td>0.4076</td><td>0.3321</td></tr></table></article></details><p class="hint">消融與個案來源為 A_output/ablation_v2/summary.csv、iir_trace.csv 和 B_output/val_trace.csv。</p></section>
+<section id="about"><small>05　重現方式</small><h2>在專案根目錄執行</h2><pre>python read_for_B.py
+python member_b.py val
+python member_b.py test
+python audit.py
+python build_site.py</pre>
+<p>使用 Python 3.11 或 3.12。先從頁尾的課程專案取得 openabc_data 資料夾，放在 member_b.py 同一層。可用 python run_all.py 依序完成以上步驟。第一次執行 val 會寫出設定及輸入雜湊。test 使用固定設定。完整重建 A 的圖特徵需另裝 requirements.txt 與 matplotlib。</p>
+<p><b>組員 A</b>　圖特徵、相似度、初始排名、消融實驗與研究架構。<br><b>組員 B</b>　自適應搜尋、隨機基準、查詢稽核、結果比較及展示整合。</p>
+<p>AI 使用揭露　組員 A 的交接說明記載 ChatGPT 協助程式與圖表。組員 B 使用 ChatGPT Codex 協助串接、測試、實驗分析和網頁。核對方式包括重建平均名次、比對 A 的驗證基準、逐輪核對 ID 與 AND 數。另使用 ChatGPT 協助核對數據、修訂展示文字與重現說明。</p></section>
+<footer><p><b>圖表與公式來源</b>　圖表由本專題依課程版 OpenABC-D 和本組實驗紀錄製作，使用 ChatGPT 協助。特徵表來自 A_output/graph_features.csv，重播與數值表來自 B_output 的 trace、results 及 test_summary。相似度、加權名次、Gap 與指數更新公式依 member_a.py 和 member_b.py 的實作整理。ABC 操作名稱參照 OpenABC 的 datagen/utilities/synthID2SeqMapping.py。本專題使用既有合成結果，未執行官方模型或現場重新合成。</p>資料與方法來源　<a href="https://github.com/NCUE-CS-Graph-Theory-2026-Fall/final_project">課程專案</a> · <a href="https://arxiv.org/abs/2110.11292">Chowdhury 等，OpenABC-D（2021）</a> · <a href="https://doi.org/10.5281/zenodo.6399454">原始資料</a> · <a href="https://github.com/NYU-MLDA/OpenABC">OpenABC</a></footer></main>
+<script>
+const [D,S,R,A,F]=__PAYLOAD__, $=id=>document.getElementById(id), M=['Adaptive','Fixed','Global','Random'],B=[10,30,50,100],C=['#007366','#b84718','#4c50a4','#657280'];
+const table=(head,body)=>'<table><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+body.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+const pt=(x,y,t)=>'<text font-size="15" x="'+x+'" y="'+y+'" fill="#426260">'+t+'</text>', path=(d,c)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="3"/>', dot=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+c+'"/>';
+for(let d in D)$('design').add(new Option(d+' · '+D[d].split,d));$('design').value='aes_secworks';
+for(let i=1;i<=30;i++)$('seed').add(new Option(i,i));
+function draw(){
+ let d=D[$('design').value],m=$('method').value,b=+$('budget').value,t=+$('step').value;
+ $('seed').disabled=m!='Random';let arr=d.series[m+(m=='Random'?$('seed').value:'0')].slice(0,b),r=arr[t-1],hi=Math.max(...arr.map(x=>x[1])),lo=d.opt;
+ $('metrics').innerHTML=[['本輪 ID','#'+r[0]],['最佳 ID','#'+r[2]],['最佳 AND',r[3]],['Gap',((r[3]-lo)*100/lo).toFixed(4)+'%']].map(x=>'<div class="col">'+x[0]+'<b class="num">'+x[1]+'</b></div>').join('');
+ let X=i=>90+735*i/(b-1),Y=v=>22+163*(hi-v)/(hi-lo||1);
+ $('line').innerHTML=pt(5,27,hi)+pt(5,187,lo)+pt(84,212,1)+pt(783,212,b+' 次')+path('M90 22H825 M90 185H825','#e4ebe8')+path('M90 '+Y(arr[0][3])+arr.slice(0,t).map((u,i)=>' H'+X(i)+' V'+Y(u[3])).join(''),'#007366')+dot(X(t-1),Y(r[1]),'#ce5821');
+ $('status').textContent='第 '+t+' / '+b+' 輪，查到 '+r[1]+' 個 AND';
+ $('weights').innerHTML=r.length>4?table(['近鄰','更新前',m=='Fixed'?'不更新':'一致性','更新後'],d.names.map((n,i)=>[n,(r[4+i]*100).toFixed(2)+'%',m=='Fixed'?'—':r[7+i].toFixed(3),(r[10+i]*100).toFixed(2)+'%'])):'此方法不使用三個近鄰的權重。';
+ $('flow').textContent=S[r[2]].map(i=>['refactor','refactor -z','rewrite','rewrite -z','resub','resub -z','balance'][i]).join(' → ');
+}
+let timer;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='從頭播放'}
+function reset(){stop();$('step').max=$('budget').value;$('step').value=$('budget').value;draw()}
+for(let id of ['design','method','budget','seed'])$(id).onchange=reset;
+$('step').oninput=()=>{stop();draw()};for(let id of ['back','next'])$(id).onclick=()=>{stop();$('step').value=+$('step').value+(id=='next'?1:-1);draw()};
+$('play').onclick=()=>{if(timer){stop();return}$('step').value=1;draw();$('play').textContent='暫停';timer=setInterval(()=>{$('step').value=+$('step').value+1;draw();if($('step').value==$('step').max)stop()},280)};
+const gap=(m,b)=>+R.find(x=>x.method==m&&+x.budget==b).mean_gap_pct;
+$('summary').innerHTML=table(['方法',...B.map(b=>b+' 次')],M.map(m=>[m,...B.map(b=>gap(m,b).toFixed(4))]));
+$('legend').innerHTML=M.map((m,i)=>'<span style="color:'+C[i]+'">● '+m+'</span>').join('');
+const X=b=>60+7.4*b,Y=y=>225-350*y;
+$('overview').innerHTML=[0,.2,.4,.6].map(y=>pt(9,Y(y)+5,y.toFixed(1))+path('M65 '+Y(y)+'H810','#edf1ef')).join('')+B.map(b=>pt(X(b)-12,253,b+' 次')).join('')+M.map((m,i)=>path('M'+B.map(b=>X(b)+' '+Y(gap(m,b))).join(' L'),C[i])+B.map(b=>dot(X(b),Y(gap(m,b)),C[i])).join('')).join('');
+function compare(){
+ let j=+$('limit').value-1;
+ $('compare').innerHTML=table(['測試電路',...M,'已知最低'],Object.keys(D).filter(d=>D[d].split=='test').map(d=>{
+ let y=M.map(m=>m=='Random'?Array.from({length:30},(_,i)=>D[d].series[m+(i+1)][j][3]).reduce((a,b)=>a+b)/30:D[d].series[m+'0'][j][3]);
+ return [d,...y.map((x,i)=>x==Math.min(...y)?'<b style="background:#dff4e4">'+x+'</b>':x.toFixed(i==3?1:0)),D[d].opt]}))}
+$('limit').onchange=compare;compare();
+$('abl').innerHTML=table(['預算','全域','A · 2','B · 4','C · 5','D · 6'],A.map(r=>[r.budget,...['Global','A','B','C','D'].map(k=>(+r[k]).toFixed(4))]));
+$('features').innerHTML=table(['名稱','節點','邊','平均度','最長路徑','最大扇出','反相邊比例'],F.map(r=>[r.design,r.nodes,r.edges,(+r.avg_degree).toFixed(3),r.longest_path,r.max_fanout,(100*r.inverted_ratio).toFixed(2)+'%']));
+reset()
+</script></html>
