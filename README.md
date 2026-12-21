@@ -73,4 +73,7 @@ python check_cases.py
 
 本專題採用課程整理的圖張量和切分資料。CREDITS.md 描述課程原始資料包，課程的其他工具與資料請從課程專案取得。實驗比較原始 AND 數，沒有用目標電路全體結果的平均數與標準差作為搜尋輸入。ABC 指令名稱對照依 [OpenABC](https://github.com/NYU-MLDA/OpenABC) 的 datagen/utilities/synthID2SeqMapping.py。
 
-A 負責圖結構特徵、相似度、推薦與消融。B 負責權重更新、基準比較與網頁整合。AI 協助範圍和檢查方式見 REPORT.md。
+- **黃友煜（組員 A）**　圖結構特徵、相似度計算、初始推薦排名、消融實驗、GitHub 部署與簡報製作。
+- **鍾佳峻（組員 B）**　自適應搜尋、隨機基準、查詢稽核、實驗結果比較與網頁整合。
+
+AI 協助範圍和檢查方式見 REPORT.md。

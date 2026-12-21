@@ -5,6 +5,7 @@
 </style>
 <header><div><small>圖形理論期末專題　／　OpenABC-D　 ·　SET 2</small>
 <h1>基於電路圖結構相似度與自適應搜尋策略<br>的邏輯合成流程推薦研究</h1>
+<p>黃友煜、鍾佳峻</p>
 <p>面對一張新電路，若只能嘗試 1,500 條流程中的 100 條，哪些流程值得先試？我們從三張近鄰電路開始，再用查到的 AND 閘數修正排名。</p>
 </div></header>
 <nav><div><a href="#graph">圖論方法</a><a href="#demo">搜尋重播</a><a href="#result">實驗結果</a><a href="#ablation">特徵消融</a><a href="#about">重現與分工</a></div></nav>
@@ -45,8 +46,8 @@ python member_b.py test
 python audit.py
 python build_site.py</pre>
 <p>使用 Python 3.11 或 3.12。先從頁尾的課程專案取得 openabc_data 資料夾，放在 member_b.py 同一層。可用 python run_all.py 依序完成以上步驟。第一次執行 val 會寫出設定及輸入雜湊。test 使用固定設定。完整重建 A 的圖特徵需另裝 requirements.txt 與 matplotlib。</p>
-<p><b>組員 A</b>　圖特徵、相似度、初始排名、消融實驗與研究架構。<br><b>組員 B</b>　自適應搜尋、隨機基準、查詢稽核、結果比較及展示整合。</p>
-<p>AI 使用揭露　組員 A 的交接說明記載 ChatGPT 協助程式與圖表。組員 B 使用 ChatGPT Codex 協助串接、測試、實驗分析和網頁。核對方式包括重建平均名次、比對 A 的驗證基準、逐輪核對 ID 與 AND 數。另使用 ChatGPT 協助核對數據、修訂展示文字與重現說明。</p></section>
+<p><b>黃友煜（組員 A）</b>　圖結構特徵、相似度計算、初始推薦排名、消融實驗、GitHub 部署與簡報製作。<br><b>鍾佳峻（組員 B）</b>　自適應搜尋、隨機基準、查詢稽核、實驗結果比較與網頁整合。</p>
+<p>AI 使用揭露　黃友煜的交接說明記載 ChatGPT 協助程式與圖表。鍾佳峻使用 ChatGPT Codex 協助串接、測試、實驗分析和網頁。核對方式包括重建平均名次、比對黃友煜的驗證基準、逐輪核對 ID 與 AND 數。另使用 ChatGPT 協助核對數據、修訂展示文字與重現說明。</p></section>
 <footer><p><b>圖表與公式來源</b>　圖表由本專題依課程版 OpenABC-D 和本組實驗紀錄製作，使用 ChatGPT 協助。特徵表來自 A_output/graph_features.csv，重播與數值表來自 B_output 的 trace、results 及 test_summary。相似度、加權名次、Gap 與指數更新公式依 member_a.py 和 member_b.py 的實作整理。ABC 操作名稱參照 OpenABC 的 datagen/utilities/synthID2SeqMapping.py。本專題使用既有合成結果，未執行官方模型或現場重新合成。</p>資料與方法來源　<a href="https://github.com/NCUE-CS-Graph-Theory-2026-Fall/final_project">課程專案</a> · <a href="https://arxiv.org/abs/2110.11292">Chowdhury 等，OpenABC-D（2021）</a> · <a href="https://doi.org/10.5281/zenodo.6399454">原始資料</a> · <a href="https://github.com/NYU-MLDA/OpenABC">OpenABC</a></footer></main>
 <script>
 const [D,S,R,A,F]=__PAYLOAD__, $=id=>document.getElementById(id), M=['Adaptive','Fixed','Global','Random'],B=[10,30,50,100],C=['#007366','#b84718','#4c50a4','#657280'];
